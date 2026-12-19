@@ -6,6 +6,7 @@ export const projects: Project[] = [
   {
     id: 19,
     name: "Circuit Nation",
+    image: "/projects/circuit-nation.jpg",
     description:
       "A multi-app motorsport platform spanning fan experiences, editorial tooling, and operational APIs.",
     skills: ["React", "TypeScript", "APIs", "Product Systems"],
@@ -42,6 +43,7 @@ export const projects: Project[] = [
   {
     id: 22,
     name: "FreeRangeNotify",
+    image: "/projects/freerangenotify.jpg",
     description:
       "A notification platform with template workflows, authenticated administration, and billing controls.",
     skills: ["Notifications", "Authentication", "Billing", "Product UI"],
@@ -51,6 +53,7 @@ export const projects: Project[] = [
   {
     id: 23,
     name: "Ronaldo Goal Checker",
+    image: "/projects/ronaldo-goal-checker.jpg",
     description:
       "A football analytics app for exploring Cristiano Ronaldo's goals, match insights, and live statistics.",
     skills: ["Next.js", "TypeScript", "Sportmonks", "Data Visualization"],

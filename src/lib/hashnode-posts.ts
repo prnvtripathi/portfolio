@@ -22,6 +22,7 @@ export async function fetchHashnodePosts(): Promise<Post[]> {
               title
               brief
               url
+              readTimeInMinutes
               tags {
                 name
               }

@@ -4,7 +4,7 @@ import { socialLinks } from "@/data/social-links";
 
 function Footer() {
   return (
-    <footer className="mx-auto flex max-w-[720px] flex-col gap-6 px-8 pb-12 pt-13">
+    <footer className="mx-auto flex w-full max-w-[1340px] flex-col gap-6 px-5 pb-12 pt-13 md:px-8">
       <div className="flex justify-center gap-4 border-t border-border pt-6 md:hidden">
         {socialLinks.map((link) => (
           <Link
