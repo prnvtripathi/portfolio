@@ -1,198 +1,114 @@
 "use client";
 
 import type React from "react";
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { Button } from "./ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { toast } from "sonner";
-import { motion } from "motion/react";
 import CalComButton from "./cal-component";
 import { ArrowRightIcon } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { Label } from "./ui/label";
 import VisitorCounter from "./visitor-count";
+import { Reveal } from "./transit/reveal";
+import { socialLinks } from "@/data/social-links";
 
 export function ContactSection() {
-  const [email, setEmail] = useState("");
   const form = useRef<HTMLFormElement>(null);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast.success("Successfully subscribed to the newsletter!");
-    setEmail("");
-  };
-
-  interface EmailJSResponseStatus {
-    text: string;
-  }
-
-  interface EmailJSParams {
-    publicKey: string;
-  }
+  const email = socialLinks.find((l) => l.name === "Email")!.href;
+  const others = socialLinks.filter((l) => l.name !== "Email" && l.href.startsWith("http"));
 
   const submitForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     emailjs
-      .sendForm(
-        "service_o1b9i7m",
-        "template_pdd27nv",
-        form.current as HTMLFormElement,
-        { publicKey: "-AeaiHrYYlm043wqv" } as EmailJSParams
-      )
+      .sendForm("service_o1b9i7m", "template_pdd27nv", form.current as HTMLFormElement, {
+        publicKey: "-AeaiHrYYlm043wqv",
+      })
       .then(
         () => {
           toast.success("Message sent successfully!");
           form.current?.reset();
         },
-        (error: EmailJSResponseStatus) => {
+        (error: { text: string }) => {
           toast.error("Failed to send message. Please try again.");
           console.error(error.text);
-        }
+        },
       );
-  };
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-      },
-    },
   };
 
   return (
-    <motion.section
+    <section
       id="contact"
-      className="border-t border-border py-20"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={containerVariants}
+      className="relative z-[1] pb-16 pl-12 pr-5 pt-[clamp(80px,13vh,150px)] sm:pl-14 md:pl-[112px] md:pr-8"
     >
-      <motion.p
-        variants={itemVariants}
-        className="mb-9 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
-      >
-        05 / Contact
-      </motion.p>
-      <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 gap-8"
-        variants={containerVariants}
-      >
-        <motion.div variants={itemVariants}>
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-serif">Work Inquiry</CardTitle>
-              <CardDescription>
-                Have a project in mind? Let's discuss how I can help bring your
-                ideas to life.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form className="space-y-4" ref={form} onSubmit={submitForm}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="from_name" className="text-sm font-medium">
-                      Name
-                    </Label>
-                    <Input
-                      id="from_name"
-                      name="from_name"
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="from_email" className="text-sm font-medium">
-                      Email
-                    </Label>
-                    <Input
-                      id="from_email"
-                      name="from_email"
-                      type="email"
-                      placeholder="Your email"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="subject" className="text-sm font-medium">
-                    Subject
-                  </Label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    placeholder="Project inquiry"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="message" className="text-sm font-medium">
-                    Message
-                  </Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    className="resize-none"
-                    placeholder="Tell me about your project..."
-                    rows={5}
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  effect={"expandIcon"}
-                  icon={ArrowRightIcon}
-                  iconPlacement="right"
-                  variant={"secondary"}
-                  className="w-full mt-2 md:mt-0"
-                >
-                  Submit
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </motion.div>
+      <p data-stop className="mb-3 font-mono text-[13px] text-muted-foreground">
+        Last stop
+      </p>
+      <Reveal>
+        <h2 className="text-[clamp(46px,8.4vw,136px)] font-semibold leading-[0.9] tracking-[-0.05em]">
+          Change here
+          <br />
+          for a chat.
+        </h2>
+        <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+          Write to me, book a call, or send a note below.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a
+            href={email}
+            className="inline-flex h-12 items-center rounded-full bg-foreground px-6 font-medium text-background transition-transform hover:-translate-y-0.5"
+          >
+            Email me
+          </a>
+          {others.map((l) => (
+            <a key={l.name} href={l.href} target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-4 hover:underline">
+              {l.name}
+            </a>
+          ))}
+        </div>
+      </Reveal>
 
-        <motion.div variants={itemVariants} className="space-y-8">
-          <Card className="flex flex-col">
-            {/* <CardHeader className="flex md:flex-row flex-col items-center justify-between"> */}
-            <CardHeader className="flex flex-col items-center justify-between">
+      <div className="mt-14 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <Reveal>
+          <form className="space-y-4" ref={form} onSubmit={submitForm}>
+            <h3 className="text-xl font-semibold">Send a note</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <CardTitle className="font-serif">
-                  Want to chat?{" "}
-                  <span className="text-primary">Let's connect!</span>
-                </CardTitle>
-                <CardDescription>
-                  Feel free to book a call with me to discuss your project.
-                </CardDescription>
+                <Label htmlFor="from_name">Name</Label>
+                <Input id="from_name" name="from_name" placeholder="Your name" autoComplete="name" />
               </div>
-              {/* <CalComButton /> */}
-            </CardHeader>
-            <CardContent className="flex justify-center">
+              <div className="space-y-2">
+                <Label htmlFor="from_email">Email</Label>
+                <Input id="from_email" name="from_email" type="email" placeholder="you@example.com" autoComplete="email" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="subject">Subject</Label>
+              <Input id="subject" name="subject" placeholder="Project inquiry" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="message">Message</Label>
+              <Textarea id="message" name="message" className="resize-none" placeholder="Tell me about your project" rows={5} />
+            </div>
+            <Button type="submit" effect="expandIcon" icon={ArrowRightIcon} iconPlacement="right" className="w-full sm:w-auto">
+              Send
+            </Button>
+          </form>
+        </Reveal>
+
+        <Reveal delay={0.1} className="space-y-6">
+          <div className="rounded-xl border border-border p-6">
+            <h3 className="text-xl font-semibold">Rather talk?</h3>
+            <p className="mt-1 text-muted-foreground">Book a call and we can go through your project.</p>
+            <div className="mt-5">
               <CalComButton />
-            </CardContent>
-          </Card>
+            </div>
+          </div>
           <VisitorCounter />
-        </motion.div>
-      </motion.div>
-    </motion.section>
+        </Reveal>
+      </div>
+    </section>
   );
 }

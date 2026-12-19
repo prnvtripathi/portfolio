@@ -1,54 +1,85 @@
-// app/blogs/page.tsx (Server Component)
-import { getAllPosts } from "@/lib/posts";
-import { fetchHashnodePosts } from "@/lib/hashnode-posts";
-import BlogsPageClient from "@/components/blogs-client";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ReadingRoom } from "@/components/transit/reading-room";
+import { Reveal } from "@/components/transit/reveal";
+import { formatDate, getAllBlogPosts } from "@/lib/blog";
+import { getPostBySlug } from "@/lib/posts";
 
-export default async function BlogsPageWrapper() {
-    let localPosts = [];
-    let hashnodePosts = [];
-    
-    try {
-        localPosts = getAllPosts();
-    } catch (error) {
-        console.error('Error fetching local posts:', error);
-        localPosts = [];
-    }
-    
-    try {
-        hashnodePosts = await fetchHashnodePosts();
-    } catch (error) {
-        console.error('Error fetching Hashnode posts:', error);
-        hashnodePosts = [];
-    }
+export const metadata: Metadata = { title: "Writing | Pranav Tripathi" };
 
-    const formattedLocalPosts = localPosts
-        .filter((post) => post && post.meta && post.meta.title)
-        .map((post) => ({
-            title: post.meta.title,
-            brief: post.content?.slice(0, 200) || '',
-            url: `/blogs/${post.slug}`,
-            publishedAt: post.meta.date,
-            coverImage: {
-                url: post.meta.coverImage
-            },
-            source: "local" as const,
-            tags: post.meta.tags || [],
-        }));
+/** Number of section headings in a local post, shown as its stops. */
+function stopsIn(href: string) {
+  if (!href.startsWith("/blogs/")) return 0;
+  try {
+    return (getPostBySlug(href.slice("/blogs/".length)).content.match(/^## /gm) ?? []).length;
+  } catch {
+    return 0;
+  }
+}
 
-    // Filter out any invalid posts and add error handling
-    const formattedHashnodePosts = hashnodePosts
-        .filter((post) => post && post.title && post.url) // Only include valid posts
-        .map((post) => ({
-            title: post.title,
-            brief: post.brief || '',
-            url: post.url,
-            publishedAt: post.publishedAt,
-            coverImage: post.coverImage,
-            source: "hashnode" as const,
-            tags: post.tags || [],
-        }));
+export default async function BlogsPage() {
+  const posts = await getAllBlogPosts();
+  const [lead, ...rest] = posts;
+  const stops = lead ? stopsIn(lead.href) : 0;
 
-    const allPosts = [...formattedLocalPosts, ...formattedHashnodePosts];
+  return (
+    <main className="mx-auto max-w-[1340px] px-5 pb-32 md:px-8">
+      <header className="pb-10 pt-[clamp(64px,12vh,128px)] md:pb-14">
+        <Reveal>
+          <h1 className="text-[clamp(48px,9vw,128px)] font-semibold leading-[0.9] tracking-[-0.05em]">
+            Reading
+            <br />
+            room.
+          </h1>
+          <p className="mt-5 max-w-[520px] text-lg text-muted-foreground">
+            Notes on what I build and what I read. The newest one is up front; the rest leave from the board below.
+          </p>
+        </Reveal>
+      </header>
 
-    return <BlogsPageClient initialPosts={allPosts} />;
+      {lead ? (
+        <>
+          <Reveal>
+            <Link
+              href={lead.href}
+              {...(lead.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="group grid items-center gap-6 pb-[clamp(48px,8vh,80px)] md:grid-cols-[1.35fr_1fr] md:gap-[clamp(24px,4vw,56px)]"
+            >
+              <div className="relative aspect-video overflow-hidden rounded-[14px] border border-border bg-card">
+                {lead.cover && (
+                  <Image
+                    src={lead.cover}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 60vw, 100vw"
+                    className="object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
+                  />
+                )}
+              </div>
+              <div>
+                <span className="font-mono text-[13px] text-muted-foreground">Latest · {formatDate(lead.date)}</span>
+                <h2 className="mt-3 text-[clamp(30px,3.6vw,52px)] font-semibold leading-none tracking-[-0.035em]">{lead.title}</h2>
+                {lead.description && <p className="mt-4 max-w-[46ch] text-muted-foreground">{lead.description}</p>}
+                {(lead.minutes || stops > 0) && (
+                  <div className="mt-6 flex items-center gap-3 font-mono text-[13px] text-muted-foreground">
+                    <svg viewBox="0 0 120 14" className="h-3.5 w-[120px] overflow-visible" aria-hidden="true">
+                      <path d="M2 7H118" stroke="var(--line-ts)" strokeWidth={5} strokeLinecap="round" />
+                      <circle cx={2} cy={7} r={5} className="fill-background stroke-foreground" strokeWidth={2.5} />
+                      <circle cx={118} cy={7} r={5} className="fill-background stroke-foreground" strokeWidth={2.5} />
+                    </svg>
+                    {[lead.minutes && `${lead.minutes} min`, stops > 0 && `${stops} stops`].filter(Boolean).join(" · ")}
+                  </div>
+                )}
+              </div>
+            </Link>
+          </Reveal>
+          {rest.length > 0 && <ReadingRoom posts={rest} />}
+        </>
+      ) : (
+        <p className="text-muted-foreground">No posts yet.</p>
+      )}
+    </main>
+  );
 }

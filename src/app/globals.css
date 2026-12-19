@@ -6,9 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-dm-sans);
+  --font-sans: var(--font-instrument-sans);
   --font-serif: var(--font-playfair);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-mono: var(--font-plex-mono);
 }
 
 @theme {
@@ -61,6 +61,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.87 0 0);
+  --line-ts: #2445e0;
+  --line-go: #d9441e;
+  --line-py: #b07d0c;
+  --line-api: #17836b;
 }
 
 .dark {
@@ -97,6 +101,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
+  --line-ts: #6f86ff;
+  --line-go: #ff6e45;
+  --line-py: #e8b23a;
+  --line-api: #33b892;
 }
 
 @theme inline {
@@ -120,6 +128,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-line-ts: var(--line-ts);
+  --color-line-go: var(--line-go);
+  --color-line-py: var(--line-py);
+  --color-line-api: var(--line-api);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -213,4 +225,33 @@ html::-webkit-scrollbar-thumb {
 /* Copy button positioning helper */
 pre {
   position: relative;
+}
+
+/* --- Transit homepage --- */
+.transit-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: transit-draw 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  transition: opacity 0.3s;
+}
+.transit-map.has-focus .transit-line { opacity: 0.12; }
+.transit-map.has-focus .transit-line.is-on { opacity: 1; }
+.transit-station text {
+  paint-order: stroke;
+  stroke: var(--background);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.transit-station { animation: transit-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.transit-station:focus-visible circle:nth-child(2) { stroke: var(--line-ts); stroke-width: 5; }
+
+@keyframes transit-draw { to { stroke-dashoffset: 0; } }
+@keyframes transit-pop { from { opacity: 0; transform: scale(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .transit-line { animation: none; stroke-dashoffset: 0; }
+  .transit-station { animation: none; }
 }

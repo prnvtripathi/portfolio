@@ -1,10 +1,9 @@
 import type React from "react";
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Playfair_Display, Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Sidebar } from "@/components/sidebar";
 import { Navbar } from "@/components/navbar";
 import { Toaster } from "sonner";
 import Footer from "@/components/footer";
@@ -17,16 +16,15 @@ const fontSerif = Playfair_Display({
   variable: "--font-playfair",
 });
 
-const fontSans = DM_Sans({
+const fontSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-dm-sans",
+  variable: "--font-instrument-sans",
 });
 
-const fontMono = JetBrains_Mono({
+const fontMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +43,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(fontSerif.variable, fontSans.variable, fontMono.variable)}
     >
-      <body className="bg-background font-sans font-light antialiased">
+      <body className="bg-background font-sans antialiased">
         <Toaster />
         <ThemeProvider
           attribute="class"
@@ -53,7 +51,6 @@ export default function RootLayout({
           enableSystem
         >
           <div className="flex min-h-screen flex-col">
-            <Sidebar />
             <Navbar />
             <main>
               {children}

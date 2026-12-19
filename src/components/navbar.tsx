@@ -8,9 +8,9 @@ import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 
 const navItems = [
-  { name: "About", href: "/#about" },
+  { name: "Work", href: "/#work" },
   { name: "Experience", href: "/#experience" },
-  { name: "Projects", href: "/#projects" },
+  { name: "Writing", href: "/#writing" },
   { name: "Contact", href: "/#contact" },
 ];
 
@@ -19,12 +19,12 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur transition-colors supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-[52px] max-w-[720px] items-center justify-between px-8">
+      <div className="mx-auto flex h-14 max-w-[1340px] items-center justify-between px-5 md:px-8">
         <Link
           href="/"
-          className="font-serif text-[17px] italic text-foreground transition-colors hover:text-primary"
+          className="text-[17px] font-semibold tracking-[-0.01em] text-foreground"
         >
-          PT
+          Pranav Tripathi
         </Link>
 
         {/* Desktop navigation */}
@@ -33,7 +33,7 @@ export function Navbar() {
             <Link
               key={item.name}
               href={item.href}
-              className="text-[13px] tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+              className="text-[15px] text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.name}
             </Link>
@@ -56,7 +56,7 @@ export function Navbar() {
                   <Link
                     key={item.name}
                     href={item.href}
-                    className="font-serif text-lg text-foreground"
+                    className="text-xl font-medium text-foreground"
                     onClick={() => setIsOpen(false)}
                   >
                     {item.name}
@@ -64,7 +64,7 @@ export function Navbar() {
                 ))}
                 <Link
                   href="/blogs"
-                  className="font-serif text-lg text-foreground"
+                  className="text-xl font-medium text-foreground"
                   onClick={() => setIsOpen(false)}
                 >
                   Blogs

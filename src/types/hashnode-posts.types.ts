@@ -7,4 +7,5 @@ export interface Post {
     url: string;
   };
   tags?: string[];
+  readTimeInMinutes?: number;
 }
